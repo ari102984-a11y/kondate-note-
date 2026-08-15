@@ -1,0 +1,1048 @@
+<meta charset="utf-8"/>
+<style>
+  :root {
+    --bg: #F7F1DC;
+    --bg-card: #FFFDF6;
+    --ink: #2E2F31;
+    --ink-soft: #797C80;
+    --line: #EAE1C4;
+    --accent: #C1622A;
+    --accent-ink: #FFFFFF;
+    --accent-soft: #F3DDC7;
+    --caramel: #C8943D;
+    --caramel-soft: #F5E9CE;
+    --berry: #8B4568;
+    --berry-soft: #F1E1EA;
+    --good: #5C8048;
+    --good-soft: #E5EBDA;
+    --over: #C24A3A;
+    --over-soft: #F5DFDA;
+    --shadow-rgb: 58, 51, 36;
+  }
+  /* Design intentionally commits to the cream palette in both light and dark system
+     settings — no near-black background swap. */
+  :root[data-theme="dark"], :root[data-theme="light"] {
+    --bg: #F7F1DC; --bg-card: #FFFDF6; --ink: #2E2F31; --ink-soft: #797C80; --line: #EAE1C4;
+    --accent: #C1622A; --accent-ink: #FFFFFF; --accent-soft: #F3DDC7;
+    --caramel: #C8943D; --caramel-soft: #F5E9CE; --berry: #8B4568; --berry-soft: #F1E1EA;
+    --good: #5C8048; --good-soft: #E5EBDA; --over: #C24A3A; --over-soft: #F5DFDA;
+    --shadow-rgb: 58, 51, 36;
+  }
+
+  * { box-sizing: border-box; }
+  body { background: var(--bg); }
+
+  .app {
+    --font-display: "Meiryo", "Meiryo UI", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+    --font-body: "Meiryo", "Meiryo UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 22px 16px 72px;
+    font-family: var(--font-body);
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  h1, h2 { font-family: var(--font-display); font-weight: 700; text-wrap: balance; margin: 0; }
+  button { font-family: var(--font-body); }
+  input, select { font-family: var(--font-body); }
+
+  .app-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 2px 4px 18px;
+  }
+  .app-header .titles { display: flex; align-items: center; gap: 10px; }
+  .app-header .mark {
+    width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
+    display: flex; align-items: center; justify-content: center; font-family: var(--font-display);
+    font-weight: 700; font-size: 14px; flex-shrink: 0;
+  }
+  .app-header .titles h1 { font-size: 21px; letter-spacing: 0.02em; }
+  .app-header .titles p { margin: 3px 0 0; font-size: 12px; color: var(--ink-soft); }
+  .app-header .today {
+    font-size: 11.5px; color: var(--ink-soft); white-space: nowrap; font-variant-numeric: tabular-nums;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px;
+  }
+
+  .tabs {
+    position: sticky; top: 0; z-index: 5;
+    display: flex; gap: 4px; padding: 6px; margin: 0 0 18px;
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 999px;
+    box-shadow: 0 2px 8px rgba(var(--shadow-rgb), 0.06);
+  }
+  .tab-btn {
+    flex: 1; border: none; background: transparent; cursor: pointer;
+    padding: 10px 8px; border-radius: 999px; font-weight: 700; font-size: 13.5px;
+    color: var(--ink-soft); transition: background 0.15s ease, color 0.15s ease;
+  }
+  .tab-btn:hover { color: var(--ink); }
+  .tab-btn.active { background: var(--accent); color: var(--accent-ink); }
+  .tab-btn:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+
+  .view { display: none; }
+  .view.active { display: block; }
+
+  .card {
+    background: var(--bg-card); border: 1px solid var(--line); border-radius: 18px;
+    padding: 18px 18px 20px; margin-bottom: 14px;
+    box-shadow: 0 2px 10px rgba(var(--shadow-rgb), 0.05);
+  }
+
+  .card h2 { font-size: 16px; margin-bottom: 6px; }
+  .hint { font-size: 12.5px; color: var(--ink-soft); margin: 4px 0 14px; line-height: 1.7; }
+
+  .ghost-btn {
+    border: 1px solid var(--line); background: var(--bg-card); color: var(--ink);
+    border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 12.5px; cursor: pointer;
+    transition: border-color 0.12s ease, color 0.12s ease;
+  }
+  .ghost-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .primary-btn {
+    border: none; background: var(--accent); color: var(--accent-ink);
+    border-radius: 999px; padding: 11px 20px; font-weight: 700; font-size: 13.5px; cursor: pointer;
+    box-shadow: 0 2px 8px rgba(var(--shadow-rgb), 0.16);
+    transition: opacity 0.12s ease, transform 0.08s ease;
+  }
+  .primary-btn:hover { opacity: 0.9; }
+  .primary-btn:active { transform: scale(0.98); }
+  .primary-btn.large { width: 100%; padding: 16px 20px; font-size: 15px; }
+
+  .mini-btn {
+    border: 1px solid var(--over); background: transparent; color: var(--over);
+    border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+
+  /* Settings: calorie stepper */
+  .kcal-stepper { display: flex; align-items: center; justify-content: center; gap: 20px; margin: 8px 0 14px; }
+  .step-btn {
+    width: 38px; height: 38px; border-radius: 50%; border: none; cursor: pointer;
+    background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 16px;
+    transition: transform 0.08s ease;
+  }
+  .step-btn:active { transform: scale(0.9); }
+  .kcal-value { text-align: center; font-family: var(--font-display); }
+  .kcal-value .num { font-size: 38px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .kcal-value .unit { font-size: 13px; color: var(--ink-soft); margin-left: 4px; }
+  input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+  .preset-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .preset-btn {
+    border: 1px solid var(--line); background: var(--bg-card); border-radius: 999px;
+    padding: 6px 13px; font-size: 12px; font-weight: 700; color: var(--ink-soft); cursor: pointer;
+  }
+  .preset-btn:hover { border-color: var(--berry); color: var(--berry); }
+
+  .ratio-row { display: grid; grid-template-columns: 100px 1fr 46px; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .ratio-label { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+  .ratio-val { font-size: 13.5px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  input[type="range"].ratio-p { accent-color: var(--accent); }
+  input[type="range"].ratio-f { accent-color: var(--caramel); }
+  input[type="range"].ratio-c { accent-color: var(--berry); }
+  .ratio-grams { font-size: 12.5px; color: var(--ink-soft); margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .ratio-sum { display: block; margin-top: 2px; }
+
+  .segmented { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+  .seg-btn {
+    flex: 1; border: none; background: transparent; padding: 9px 10px; border-radius: 999px; cursor: pointer;
+    font-weight: 700; font-size: 12.5px; color: var(--ink-soft);
+  }
+  .seg-btn.active { background: var(--accent); color: var(--accent-ink); }
+
+  /* Fridge */
+  .fridge-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .food-list { display: flex; flex-direction: column; gap: 8px; }
+  .food-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    padding: 9px 12px; border-radius: 14px; background: var(--bg);
+  }
+  .food-row.in-stock { background: var(--accent-soft); }
+  .food-name { font-weight: 700; font-size: 13.5px; min-width: 100px; }
+  .custom-tag { font-size: 10px; font-weight: 700; color: var(--berry); background: var(--berry-soft); padding: 2px 7px; border-radius: 999px; }
+  .food-badges { display: flex; gap: 6px; }
+  .badge {
+    display: inline-block; font-size: 10.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .gi-low { background: var(--good-soft); color: var(--good); }
+  .gi-mid { background: var(--caramel-soft); color: var(--caramel); }
+  .gi-high { background: var(--over-soft); color: var(--over); }
+  .ao-badge { background: var(--berry-soft); color: var(--berry); letter-spacing: 1px; }
+  .buy-badge { background: var(--over-soft); color: var(--over); }
+  .food-stock { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-soft); }
+  .stock-input {
+    width: 62px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg-card); color: var(--ink); font-size: 13px; text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .custom-form { display: flex; flex-direction: column; gap: 10px; }
+  .custom-form input, .custom-form select {
+    width: 100%; padding: 9px 12px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--ink); font-size: 13px;
+  }
+  .custom-form label { font-size: 11px; color: var(--ink-soft); display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+  .grid4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+
+  /* Menu */
+  .empty-state { text-align: center; }
+  .summary-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .nutrient-bar { margin-bottom: 12px; }
+  .nutrient-bar-label { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+  .nutrient-bar-val { color: var(--ink-soft); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .bar-track { height: 9px; border-radius: 999px; background: var(--bg); overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+  .bar-fill.good { background: var(--good); }
+  .bar-fill.under { background: var(--caramel); }
+  .bar-fill.over { background: var(--over); }
+
+  .score-row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .score-chip {
+    flex: 1; min-width: 140px; background: var(--bg); border-radius: 14px; padding: 12px 14px; font-size: 12px; font-weight: 700;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .score-chip strong { font-size: 22px; font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .score-chip span { font-weight: 500; font-size: 11px; color: var(--ink-soft); }
+  .gi-chip .score-label { color: var(--caramel); }
+  .ao-chip .score-label { color: var(--berry); }
+  .score-label { display: block; margin-bottom: 2px; }
+
+  .shopping-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .shopping-card li {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 9px 12px; background: var(--over-soft); border-radius: 12px; font-size: 13px;
+  }
+  .shopping-card .item-name { font-weight: 700; }
+  .shopping-card .item-grams { color: var(--over); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .meal-card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .meal-badges { display: flex; gap: 6px; }
+  .meal-items { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .meal-items li { padding: 9px 12px; background: var(--bg); border-radius: 12px; font-size: 13.5px; }
+  .item-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .item-name { font-weight: 700; flex: 1; }
+  .item-grams { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .item-kcal { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; min-width: 56px; text-align: right; }
+  .item-buy { margin-top: 6px; }
+  .meal-totals { font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; font-weight: 600; }
+
+  /* Week view */
+  .mode-card { padding: 8px; }
+  .mode-card .segmented { border: none; }
+  .day-card { padding: 0; overflow: hidden; }
+  .day-summary {
+    cursor: pointer; padding: 16px 18px; font-weight: 700; font-family: var(--font-display); font-size: 15px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .day-summary .day-kcal { color: var(--ink-soft); font-weight: 600; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .day-body { padding: 0 18px 18px; }
+  .meal-block { padding: 16px 0; border-top: 1px solid var(--line); }
+  .meal-block:first-of-type { margin-top: 4px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+
+  @media (max-width: 420px) {
+    .ratio-row { grid-template-columns: 80px 1fr 42px; }
+    .grid4, .grid2 { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+
+<div class="app">
+  <div id="app-root"></div>
+</div>
+
+<script>
+(function () {
+  var KEY = 'pfc-note-state-v3';
+
+  var FOOD_DB = [
+    { id: 'rice', name: '白ごはん', category: 'staple', subtype: 'rice', kcal: 168, p: 2.5, f: 0.3, c: 37.1, gi: 3, ao: 0 },
+    { id: 'brown_rice', name: '玄米ごはん', category: 'staple', subtype: 'rice', kcal: 165, p: 2.8, f: 1.0, c: 35.6, gi: 2, ao: 1 },
+    { id: 'bread', name: '食パン', category: 'staple', subtype: 'bread', kcal: 264, p: 9.3, f: 4.4, c: 46.7, gi: 3, ao: 0 },
+    { id: 'whole_bread', name: '全粒粉パン', category: 'staple', subtype: 'bread', kcal: 247, p: 10.2, f: 4.2, c: 43.0, gi: 2, ao: 1 },
+    { id: 'pasta', name: 'パスタ(茹)', category: 'staple', subtype: 'noodle', kcal: 165, p: 5.8, f: 0.9, c: 32.2, gi: 2, ao: 0 },
+    { id: 'udon', name: 'うどん(茹)', category: 'staple', subtype: 'noodle', kcal: 105, p: 2.6, f: 0.4, c: 21.6, gi: 3, ao: 0 },
+    { id: 'soba', name: 'そば(茹)', category: 'staple', subtype: 'noodle', kcal: 132, p: 4.8, f: 1.0, c: 26.0, gi: 2, ao: 1 },
+
+    { id: 'chicken_breast', name: '鶏むね肉', category: 'protein', kcal: 116, p: 23.3, f: 1.9, c: 0.1, gi: 1, ao: 0 },
+    { id: 'chicken_thigh', name: '鶏もも肉', category: 'protein', kcal: 127, p: 19.0, f: 5.0, c: 0, gi: 1, ao: 0 },
+    { id: 'pork_loin', name: '豚ロース赤身', category: 'protein', kcal: 150, p: 22.7, f: 5.6, c: 0.2, gi: 1, ao: 0 },
+    { id: 'beef_round', name: '牛もも肉赤身', category: 'protein', kcal: 140, p: 21.3, f: 5.0, c: 0.5, gi: 1, ao: 0 },
+    { id: 'egg', name: '卵', category: 'protein', kcal: 151, p: 12.3, f: 10.3, c: 0.3, gi: 1, ao: 1 },
+    { id: 'tofu', name: '木綿豆腐', category: 'protein', kcal: 73, p: 6.7, f: 4.5, c: 1.6, gi: 1, ao: 1 },
+    { id: 'natto', name: '納豆', category: 'protein', kcal: 190, p: 16.5, f: 10.0, c: 12.1, gi: 1, ao: 2 },
+    { id: 'salmon', name: '鮭', category: 'protein', kcal: 133, p: 22.3, f: 4.1, c: 0.1, gi: 1, ao: 1 },
+    { id: 'mackerel', name: 'さば', category: 'protein', kcal: 202, p: 20.6, f: 12.1, c: 0.3, gi: 1, ao: 1 },
+    { id: 'tuna', name: 'まぐろ赤身', category: 'protein', kcal: 125, p: 26.4, f: 1.4, c: 0.1, gi: 1, ao: 1 },
+    { id: 'shrimp', name: 'えび', category: 'protein', kcal: 82, p: 18.4, f: 0.6, c: 0.3, gi: 1, ao: 0 },
+    { id: 'tuna_can', name: 'ツナ缶(水煮)', category: 'protein', kcal: 71, p: 16.0, f: 0.7, c: 0.1, gi: 1, ao: 0 },
+    { id: 'yogurt', name: 'ヨーグルト(無糖)', category: 'protein', kcal: 62, p: 3.6, f: 3.0, c: 4.9, gi: 1, ao: 1 },
+    { id: 'milk', name: '牛乳', category: 'protein', kcal: 67, p: 3.3, f: 3.8, c: 4.8, gi: 1, ao: 0 },
+    { id: 'cheese', name: 'プロセスチーズ', category: 'protein', kcal: 339, p: 22.7, f: 26.0, c: 1.3, gi: 1, ao: 0 },
+
+    { id: 'broccoli', name: 'ブロッコリー', category: 'veg', kcal: 33, p: 4.3, f: 0.5, c: 5.2, gi: 1, ao: 3 },
+    { id: 'spinach', name: 'ほうれん草', category: 'veg', kcal: 20, p: 2.2, f: 0.4, c: 3.1, gi: 1, ao: 3 },
+    { id: 'tomato', name: 'トマト', category: 'veg', kcal: 19, p: 0.7, f: 0.1, c: 4.7, gi: 1, ao: 3 },
+    { id: 'carrot', name: 'にんじん', category: 'veg', kcal: 39, p: 0.7, f: 0.2, c: 9.3, gi: 2, ao: 3 },
+    { id: 'cabbage', name: 'キャベツ', category: 'veg', kcal: 23, p: 1.3, f: 0.2, c: 5.2, gi: 1, ao: 2 },
+    { id: 'eggplant', name: 'なす', category: 'veg', kcal: 22, p: 1.1, f: 0.1, c: 5.1, gi: 1, ao: 2 },
+    { id: 'pepper', name: 'ピーマン', category: 'veg', kcal: 22, p: 0.9, f: 0.2, c: 5.1, gi: 1, ao: 3 },
+    { id: 'mushroom', name: 'きのこ', category: 'veg', kcal: 18, p: 2.7, f: 0.5, c: 4.8, gi: 1, ao: 2 },
+    { id: 'avocado', name: 'アボカド', category: 'veg', kcal: 178, p: 2.5, f: 17.5, c: 7.9, gi: 1, ao: 2 },
+    { id: 'pumpkin', name: 'かぼちゃ', category: 'veg', kcal: 91, p: 1.9, f: 0.3, c: 20.6, gi: 3, ao: 2 },
+    { id: 'sweet_potato', name: 'さつまいも', category: 'veg', kcal: 134, p: 1.2, f: 0.2, c: 31.5, gi: 2, ao: 1 },
+    { id: 'potato', name: 'じゃがいも', category: 'veg', kcal: 76, p: 1.6, f: 0.1, c: 17.6, gi: 3, ao: 1 },
+    { id: 'onion', name: '玉ねぎ', category: 'veg', kcal: 37, p: 1.0, f: 0.1, c: 8.4, gi: 1, ao: 2 },
+
+    { id: 'banana', name: 'バナナ', category: 'fruit', kcal: 93, p: 1.1, f: 0.2, c: 22.5, gi: 2, ao: 1 },
+    { id: 'apple', name: 'りんご', category: 'fruit', kcal: 56, p: 0.2, f: 0.2, c: 14.6, gi: 1, ao: 2 },
+    { id: 'blueberry', name: 'ブルーベリー', category: 'fruit', kcal: 48, p: 0.5, f: 0.1, c: 12.9, gi: 1, ao: 3 },
+    { id: 'strawberry', name: 'いちご', category: 'fruit', kcal: 32, p: 0.9, f: 0.1, c: 7.1, gi: 1, ao: 3 },
+    { id: 'orange', name: 'みかん', category: 'fruit', kcal: 46, p: 0.7, f: 0.1, c: 11.0, gi: 1, ao: 2 },
+
+    { id: 'olive_oil', name: 'オリーブオイル', category: 'fat', kcal: 894, p: 0, f: 100, c: 0, gi: 1, ao: 2 },
+    { id: 'sesame_oil', name: 'ごま油', category: 'fat', kcal: 890, p: 0, f: 100, c: 0, gi: 1, ao: 1 },
+    { id: 'butter', name: 'バター', category: 'fat', kcal: 745, p: 0.6, f: 81.0, c: 0.2, gi: 1, ao: 0 }
+  ];
+
+  var CATEGORY_LABELS = { staple: '主食', protein: 'たんぱく質', veg: '野菜・きのこ', fruit: '果物', fat: '油脂' };
+  var MEAL_DEFS = [
+    { key: 'breakfast', label: '朝食', ratio: 0.25 },
+    { key: 'lunch', label: '昼食', ratio: 0.35 },
+    { key: 'dinner', label: '夕食', ratio: 0.40 }
+  ];
+  var PRESETS = [
+    { key: 'standard', label: '標準', p: 20, f: 25, c: 55 },
+    { key: 'diet', label: '減量ぎみ', p: 25, f: 25, c: 50 },
+    { key: 'protein', label: 'しっかりたんぱく質', p: 30, f: 25, c: 45 },
+    { key: 'lowcarb', label: '低糖質', p: 25, f: 40, c: 35 }
+  ];
+  var SAMPLE_FRIDGE = {
+    rice: 1000, chicken_breast: 300, egg: 300, tofu: 300, broccoli: 200, spinach: 150,
+    tomato: 200, carrot: 150, onion: 200, banana: 200, yogurt: 400, olive_oil: 100,
+    salmon: 200, mushroom: 150, cabbage: 300, sweet_potato: 200, natto: 100, soba: 200
+  };
+
+  function defaultState() {
+    return {
+      calorieTarget: 2000,
+      pfcRatio: { p: 20, f: 25, c: 55 },
+      glycationCare: 1,
+      antioxidantFocus: 1,
+      fridge: {},
+      customFoods: [],
+      planMode: 'day',
+      todaysMeals: null,
+      weekMeals: null,
+      activeTab: 'settings'
+    };
+  }
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      var merged = defaultState();
+      for (var k in parsed) { if (parsed.hasOwnProperty(k)) merged[k] = parsed[k]; }
+      return merged;
+    } catch (e) { return defaultState(); }
+  }
+  var state = loadState();
+  var todayStr = new Date().toISOString().slice(0, 10);
+  if (state.todaysMeals && state.todaysMeals.generatedAt && state.todaysMeals.generatedAt.slice(0, 10) !== todayStr) {
+    state.todaysMeals = null;
+  }
+  if (state.weekMeals && state.weekMeals.generatedAt && state.weekMeals.generatedAt.slice(0, 10) !== todayStr) {
+    state.weekMeals = null;
+  }
+  function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, function (c) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+    });
+  }
+  function clamp(x, min, max) { return Math.max(min, Math.min(max, x)); }
+  function round5(x) { return Math.round(x / 5) * 5; }
+
+  function allFoods() { return FOOD_DB.concat(state.customFoods); }
+
+  /* ---------- generation engine ---------- */
+  /* Meals are always built to hit the day's PFC targets. Ingredients already in the
+     fridge are strongly preferred; anything missing is scaled in anyway and listed
+     as a shortfall so the shopping list can cover it. */
+  function poolByCategory(foods, cat) { return foods.filter(function (f) { return f.category === cat; }); }
+
+  var GI_WEIGHT = {
+    0: { 1: 1, 2: 1, 3: 1 },
+    1: { 1: 1.8, 2: 1.1, 3: 0.6 },
+    2: { 1: 2.6, 2: 1.0, 3: 0.25 }
+  };
+  var AO_MUL = { 0: 0.3, 1: 0.9, 2: 1.6 };
+  var STOCK_BONUS = 5;
+  var REPEAT_PENALTY = 0.15; // discourage (not forbid) picking the same ingredient again later the same day
+
+  function weightedPickOne(pool, weightFn) {
+    if (!pool.length) return null;
+    var weights = pool.map(weightFn);
+    var total = weights.reduce(function (a, b) { return a + b; }, 0);
+    if (total <= 0) return pool[Math.floor(Math.random() * pool.length)];
+    var r = Math.random() * total;
+    for (var i = 0; i < pool.length; i++) { r -= weights[i]; if (r <= 0) return pool[i]; }
+    return pool[pool.length - 1];
+  }
+  function weightedPickN(pool, n, weightFn) {
+    var remaining = pool.slice(); var picked = [];
+    for (var i = 0; i < n && remaining.length; i++) {
+      var p = weightedPickOne(remaining, weightFn);
+      if (!p) break;
+      picked.push(p);
+      remaining = remaining.filter(function (x) { return x !== p; });
+    }
+    return picked;
+  }
+
+  function pickStaple(staplePool, weightFood) {
+    // Pick a grain "family" (rice / bread / noodle) before picking the specific item, so a
+    // family with more entries in the DB (noodles have 3) doesn't dominate just by headcount.
+    if (!staplePool.length) return null;
+    var groups = {};
+    staplePool.forEach(function (f) { var k = f.subtype || 'other'; (groups[k] = groups[k] || []).push(f); });
+    var keys = Object.keys(groups);
+    var groupWeights = keys.map(function (k) { return Math.max.apply(null, groups[k].map(weightFood)); });
+    var totalW = groupWeights.reduce(function (a, b) { return a + b; }, 0);
+    var chosenKey = keys[keys.length - 1];
+    if (totalW > 0) {
+      var r = Math.random() * totalW;
+      for (var i = 0; i < keys.length; i++) { r -= groupWeights[i]; if (r <= 0) { chosenKey = keys[i]; break; } }
+    } else {
+      chosenKey = keys[Math.floor(Math.random() * keys.length)];
+    }
+    return weightedPickOne(groups[chosenKey], weightFood);
+  }
+
+  function buildCandidate(foods, gly, ao, mealKey, usedIds) {
+    var giW = GI_WEIGHT[gly];
+    var weightFood = function (f) {
+      var w = giW[f.gi] * (1 + f.ao * AO_MUL[ao]) * (f.stock > 0 ? STOCK_BONUS : 1);
+      return usedIds && usedIds[f.id] ? w * REPEAT_PENALTY : w;
+    };
+
+    var staplePool = poolByCategory(foods, 'staple');
+    var proteinPool = poolByCategory(foods, 'protein');
+    var vegPool = poolByCategory(foods, 'veg');
+    var fruitPool = poolByCategory(foods, 'fruit');
+    var fatPool = poolByCategory(foods, 'fat');
+
+    var items = [];
+    var staple = pickStaple(staplePool, weightFood);
+    if (staple) items.push({ food: staple, baseGrams: 150 });
+
+    var proteinCount = (proteinPool.length >= 2 && Math.random() < 0.4) ? 2 : 1;
+    weightedPickN(proteinPool, proteinCount, weightFood).forEach(function (f) { items.push({ food: f, baseGrams: 100 }); });
+
+    var vegCount = vegPool.length >= 2 ? (Math.random() < 0.6 ? 2 : 1) : (vegPool.length ? 1 : 0);
+    weightedPickN(vegPool, vegCount, weightFood).forEach(function (f) { items.push({ food: f, baseGrams: 80 }); });
+
+    var fruitChance = mealKey === 'breakfast' ? 0.5 : 0.25;
+    if (fruitPool.length && Math.random() < fruitChance) {
+      var fr = weightedPickOne(fruitPool, weightFood);
+      if (fr) items.push({ food: fr, baseGrams: 100 });
+    }
+
+    var fatItem = null;
+    if (fatPool.length && Math.random() < 0.5) fatItem = weightedPickOne(fatPool, weightFood);
+
+    return { items: items, fatItem: fatItem };
+  }
+
+  function sumNutrition(items) {
+    return items.reduce(function (acc, it) {
+      var g = it.grams / 100;
+      acc.kcal += it.food.kcal * g; acc.p += it.food.p * g; acc.f += it.food.f * g; acc.c += it.food.c * g;
+      acc.gramsSum += it.grams;
+      return acc;
+    }, { kcal: 0, p: 0, f: 0, c: 0, gramsSum: 0 });
+  }
+
+  function scoreAndFinalize(candidate, target, gly, ao) {
+    var finalItems = candidate.items.map(function (it) {
+      return { food: it.food, grams: it.baseGrams };
+    });
+    if (!finalItems.length) return null;
+
+    var raw = sumNutrition(finalItems);
+    var scale = raw.kcal > 0 ? target.kcal / raw.kcal : 1;
+    scale = clamp(scale, 0.4, 2.2);
+
+    finalItems.forEach(function (it) { it.grams = Math.max(round5(it.grams * scale), 5); });
+    if (candidate.fatItem) finalItems.push({ food: candidate.fatItem, grams: 5 });
+
+    var totals = sumNutrition(finalItems);
+    var kcalErr = target.kcal > 0 ? Math.abs(totals.kcal - target.kcal) / target.kcal : 0;
+    var pErr = target.p > 0 ? Math.abs(totals.p - target.p) / target.p : 0;
+    var fErr = target.f > 0 ? Math.abs(totals.f - target.f) / target.f : 0;
+    var cErr = target.c > 0 ? Math.abs(totals.c - target.c) / target.c : 0;
+    var score = kcalErr * 1.0 + pErr * 0.8 + fErr * 0.8 + cErr * 0.8;
+
+    var giAvg = totals.gramsSum > 0
+      ? finalItems.reduce(function (s, it) { return s + it.food.gi * it.grams; }, 0) / totals.gramsSum
+      : 2;
+    var giPenaltyScale = { 0: 0, 1: 0.12, 2: 0.3 }[gly];
+    score += (giAvg - 1) / 2 * giPenaltyScale;
+
+    var aoTotal = finalItems.reduce(function (s, it) { return s + it.food.ao * (it.grams / 100); }, 0);
+    var aoBonusScale = { 0: 0, 1: 0.04, 2: 0.09 }[ao];
+    score -= aoTotal * aoBonusScale;
+
+    var shortage = finalItems.reduce(function (s, it) { return s + Math.max(0, it.grams - it.food.stock); }, 0);
+    score += (shortage / Math.max(totals.gramsSum, 1)) * 0.05;
+
+    return { items: finalItems, totals: totals, score: score, giAvg: giAvg, aoTotal: aoTotal };
+  }
+
+  function generateMeal(foods, target, gly, ao, mealKey, usedIds) {
+    var best = null;
+    for (var i = 0; i < 50; i++) {
+      var cand = buildCandidate(foods, gly, ao, mealKey, usedIds);
+      var finalized = scoreAndFinalize(cand, target, gly, ao);
+      if (finalized && (!best || finalized.score < best.score)) best = finalized;
+    }
+    return best;
+  }
+
+  function freshFoodsWithStock() {
+    return allFoods().map(function (f) {
+      var copy = {}; for (var k in f) copy[k] = f[k];
+      copy.stock = state.fridge[f.id] || 0;
+      return copy;
+    });
+  }
+
+  // Builds one day's breakfast/lunch/dinner, depleting `foods`' live .stock as it goes.
+  // Reused by both single-day and week generation so a week just keeps depleting the
+  // same starting fridge across all 7 days instead of "refilling" every day.
+  function generateOneDayMeals(foods) {
+    var meals = {};
+    var usedIds = {};
+    MEAL_DEFS.forEach(function (m) {
+      var mealKcal = state.calorieTarget * m.ratio;
+      var target = {
+        kcal: mealKcal,
+        p: mealKcal * state.pfcRatio.p / 100 / 4,
+        f: mealKcal * state.pfcRatio.f / 100 / 9,
+        c: mealKcal * state.pfcRatio.c / 100 / 4
+      };
+      var best = generateMeal(foods, target, state.glycationCare, state.antioxidantFocus, m.key, usedIds);
+      if (best) {
+        best.items.forEach(function (it) {
+          var have = Math.min(it.grams, it.food.stock);
+          it.haveGrams = have;
+          it.buyGrams = it.grams - have;
+          it.food.stock = Math.max(0, it.food.stock - have);
+          usedIds[it.food.id] = true;
+        });
+        meals[m.key] = { items: best.items, totals: best.totals, giAvg: best.giAvg, aoTotal: best.aoTotal, target: target, label: m.label };
+      } else {
+        meals[m.key] = { empty: true, target: target, label: m.label };
+      }
+    });
+    return meals;
+  }
+
+  function generateDailyMenu() {
+    var foods = freshFoodsWithStock();
+    var meals = generateOneDayMeals(foods);
+    return { meals: meals, generatedAt: new Date().toISOString() };
+  }
+
+  function generateWeeklyMenu() {
+    var foods = freshFoodsWithStock(); // one fridge, depleted across all 7 days
+    var days = [];
+    for (var d = 0; d < 7; d++) {
+      var meals = generateOneDayMeals(foods);
+      var dateObj = new Date(); dateObj.setDate(dateObj.getDate() + d);
+      var dateLabel = dateObj.toLocaleDateString('ja-JP', { month: 'numeric', day: 'numeric', weekday: 'short' });
+      days.push({ meals: meals, dateLabel: dateLabel });
+    }
+    return { days: days, generatedAt: new Date().toISOString() };
+  }
+
+  function buildShoppingList(meals) {
+    var map = {}, order = [];
+    MEAL_DEFS.forEach(function (m) {
+      var meal = meals[m.key];
+      if (meal.empty) return;
+      meal.items.forEach(function (it) {
+        if (it.buyGrams > 0) {
+          if (!map[it.food.id]) { map[it.food.id] = { name: it.food.name, grams: 0 }; order.push(it.food.id); }
+          map[it.food.id].grams += it.buyGrams;
+        }
+      });
+    });
+    return order.map(function (id) { return map[id]; });
+  }
+
+  function buildWeeklyShoppingList(days) {
+    var map = {}, order = [];
+    days.forEach(function (day) {
+      MEAL_DEFS.forEach(function (m) {
+        var meal = day.meals[m.key];
+        if (meal.empty) return;
+        meal.items.forEach(function (it) {
+          if (it.buyGrams > 0) {
+            if (!map[it.food.id]) { map[it.food.id] = { name: it.food.name, grams: 0 }; order.push(it.food.id); }
+            map[it.food.id].grams += it.buyGrams;
+          }
+        });
+      });
+    });
+    return order.map(function (id) { return map[id]; });
+  }
+
+  function sumDailyTotals(meals) {
+    var totals = { kcal: 0, p: 0, f: 0, c: 0, aoScore: 0 };
+    var lowGrams = 0, totalGrams = 0;
+    MEAL_DEFS.forEach(function (m) {
+      var meal = meals[m.key];
+      if (meal.empty) return;
+      totals.kcal += meal.totals.kcal; totals.p += meal.totals.p; totals.f += meal.totals.f; totals.c += meal.totals.c;
+      totals.aoScore += meal.aoTotal;
+      meal.items.forEach(function (it) {
+        totalGrams += it.grams;
+        if (it.food.gi === 1) lowGrams += it.grams;
+      });
+    });
+    totals.lowGiRatio = totalGrams > 0 ? (lowGrams / totalGrams) * 100 : 0;
+    return totals;
+  }
+  function aoQualLabel(score) {
+    if (score < 3) return 'もう少し野菜を';
+    if (score < 6) return 'ふつう';
+    return 'しっかり摂れてる';
+  }
+
+  /* ---------- rendering ---------- */
+  function appShellHTML() {
+    var now = new Date();
+    var dateStr = now.toLocaleDateString('ja-JP', { month: 'long', day: 'numeric', weekday: 'short' });
+    return (
+      '<div class="app-header">' +
+        '<div class="titles"><div class="mark">膳</div><div><h1>コンダテ帖</h1><p>PFCと冷蔵庫でつくる、今日のごはん</p></div></div>' +
+        '<div class="today">' + dateStr + '</div>' +
+      '</div>' +
+      '<nav class="tabs">' +
+        '<button class="tab-btn" data-tab="settings">設定</button>' +
+        '<button class="tab-btn" data-tab="fridge">冷蔵庫</button>' +
+        '<button class="tab-btn" data-tab="menu">献立</button>' +
+      '</nav>' +
+      '<section id="view-settings" class="view"></section>' +
+      '<section id="view-fridge" class="view"></section>' +
+      '<section id="view-menu" class="view"></section>'
+    );
+  }
+
+  function applyActiveTab() {
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+    });
+    document.querySelectorAll('.view').forEach(function (v) {
+      v.classList.toggle('active', v.id === 'view-' + state.activeTab);
+    });
+  }
+  function attachTabEvents() {
+    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.activeTab = btn.dataset.tab; save(); applyActiveTab();
+      });
+    });
+  }
+
+  function ratioRow(key) {
+    var labels = { p: 'たんぱく質 P', f: '脂質 F', c: '炭水化物 C' };
+    var val = state.pfcRatio[key];
+    return (
+      '<div class="ratio-row">' +
+        '<span class="ratio-label">' + labels[key] + '</span>' +
+        '<input type="range" min="5" max="90" step="5" value="' + val + '" data-ratio="' + key + '" class="ratio-slider ratio-' + key + '"/>' +
+        '<span class="ratio-val">' + val + '%</span>' +
+      '</div>'
+    );
+  }
+
+  function renderSettings() {
+    var el = document.getElementById('view-settings');
+    var kcal = state.calorieTarget;
+    var pg = Math.round(kcal * state.pfcRatio.p / 100 / 4);
+    var fg = Math.round(kcal * state.pfcRatio.f / 100 / 9);
+    var cg = Math.round(kcal * state.pfcRatio.c / 100 / 4);
+    var sum = state.pfcRatio.p + state.pfcRatio.f + state.pfcRatio.c;
+
+    el.innerHTML =
+      '<div class="card">' +
+        '<h2>1日の総カロリー</h2>' +
+        '<div class="kcal-stepper">' +
+          '<button class="step-btn" data-action="kcal-minus">−50</button>' +
+          '<div class="kcal-value"><span class="num">' + kcal + '</span><span class="unit">kcal</span></div>' +
+          '<button class="step-btn" data-action="kcal-plus">+50</button>' +
+        '</div>' +
+        '<input type="range" min="1200" max="3200" step="50" value="' + kcal + '" id="kcal-range"/>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2>PFCバランス</h2>' +
+        '<p class="hint">たんぱく質(P)・脂質(F)・炭水化物(C)の割合やで。ひとつ動かすと残りが自動で調整されるで。</p>' +
+        '<div class="preset-row">' +
+          PRESETS.map(function (pr) { return '<button class="preset-btn" data-preset="' + pr.key + '">' + pr.label + '</button>'; }).join('') +
+        '</div>' +
+        ratioRow('p') + ratioRow('f') + ratioRow('c') +
+        '<div class="ratio-grams">P ' + pg + 'g / F ' + fg + 'g / C ' + cg + 'g<span class="ratio-sum">(合計 ' + sum + '%)</span></div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2>糖化ケア</h2>' +
+        '<p class="hint">糖化は「体のこげ」。血糖値が急に上がりやすい高GI食材を控えめにするで。</p>' +
+        '<div class="segmented" data-group="glycationCare">' +
+          ['弱', '普通', '強'].map(function (l, i) {
+            return '<button class="seg-btn ' + (state.glycationCare === i ? 'active' : '') + '" data-val="' + i + '">' + l + '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<h2>抗酸化重視</h2>' +
+        '<p class="hint">色の濃い野菜やベリーなど、抗酸化が期待できる食材を優先して選ぶで。</p>' +
+        '<div class="segmented" data-group="antioxidantFocus">' +
+          ['弱', '普通', '強'].map(function (l, i) {
+            return '<button class="seg-btn ' + (state.antioxidantFocus === i ? 'active' : '') + '" data-val="' + i + '">' + l + '</button>';
+          }).join('') +
+        '</div>' +
+      '</div>';
+
+    document.getElementById('kcal-range').addEventListener('input', function (e) {
+      state.calorieTarget = parseInt(e.target.value, 10); save(); renderSettings();
+    });
+    el.querySelectorAll('[data-action]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var delta = btn.dataset.action === 'kcal-plus' ? 50 : -50;
+        state.calorieTarget = clamp(state.calorieTarget + delta, 1200, 3200); save(); renderSettings();
+      });
+    });
+    el.querySelectorAll('[data-preset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var pr = PRESETS.filter(function (p) { return p.key === btn.dataset.preset; })[0];
+        state.pfcRatio = { p: pr.p, f: pr.f, c: pr.c }; save(); renderSettings();
+      });
+    });
+    el.querySelectorAll('.ratio-slider').forEach(function (input) {
+      input.addEventListener('input', function () {
+        var key = input.dataset.ratio;
+        var newVal = clamp(parseInt(input.value, 10), 5, 90);
+        var others = ['p', 'f', 'c'].filter(function (k) { return k !== key; });
+        var remaining = 100 - newVal;
+        var otherSum = state.pfcRatio[others[0]] + state.pfcRatio[others[1]];
+        var a, b;
+        if (otherSum <= 0) { a = Math.round(remaining / 2); b = remaining - a; }
+        else { a = Math.round(remaining * state.pfcRatio[others[0]] / otherSum); b = remaining - a; }
+        var next = {}; next[key] = newVal; next[others[0]] = a; next[others[1]] = b;
+        state.pfcRatio = next; save(); renderSettings();
+      });
+    });
+    el.querySelectorAll('.seg-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var group = btn.parentElement.dataset.group;
+        state[group] = parseInt(btn.dataset.val, 10); save(); renderSettings();
+      });
+    });
+  }
+
+  function foodRow(f) {
+    var stock = state.fridge[f.id] || 0;
+    var giLabel = { 1: '低GI', 2: '中GI', 3: '高GI' }[f.gi];
+    var giClass = { 1: 'gi-low', 2: 'gi-mid', 3: 'gi-high' }[f.gi];
+    var custom = f.id.indexOf('custom-') === 0;
+    return (
+      '<div class="food-row ' + (stock > 0 ? 'in-stock' : '') + '">' +
+        '<div class="food-name">' + escapeHtml(f.name) + (custom ? ' <span class="custom-tag">自分の食材</span>' : '') + '</div>' +
+        '<div class="food-badges">' +
+          '<span class="badge ' + giClass + '">' + giLabel + '</span>' +
+          '<span class="badge ao-badge" title="抗酸化スコア">' + '●'.repeat(f.ao) + '○'.repeat(3 - f.ao) + '</span>' +
+        '</div>' +
+        '<div class="food-stock">' +
+          '<input type="number" min="0" step="10" value="' + (stock || '') + '" placeholder="0" data-food-id="' + f.id + '" class="stock-input"/> g' +
+          (custom ? '<button class="mini-btn remove-custom" data-food-id="' + f.id + '">削除</button>' : '') +
+        '</div>' +
+      '</div>'
+    );
+  }
+  function categorySection(cat) {
+    var items = allFoods().filter(function (f) { return f.category === cat; });
+    return (
+      '<div class="card">' +
+        '<h2>' + CATEGORY_LABELS[cat] + '</h2>' +
+        '<div class="food-list">' + items.map(foodRow).join('') + '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderFridge() {
+    var el = document.getElementById('view-fridge');
+    var cats = ['staple', 'protein', 'veg', 'fruit', 'fat'];
+    el.innerHTML =
+      '<div class="card fridge-actions">' +
+        '<button id="sample-fill-btn" class="ghost-btn">お試しサンプルを入れる</button>' +
+        '<button id="fridge-clear-btn" class="ghost-btn">在庫を全部クリア</button>' +
+      '</div>' +
+      cats.map(categorySection).join('') +
+      '<div class="card">' +
+        '<h2>自分の食材を追加</h2>' +
+        '<form id="custom-food-form" class="custom-form">' +
+          '<input required name="name" placeholder="食材名(例: ぬか漬け)"/>' +
+          '<select name="category">' +
+            '<option value="staple">主食</option>' +
+            '<option value="protein">たんぱく質</option>' +
+            '<option value="veg" selected>野菜・きのこ</option>' +
+            '<option value="fruit">果物</option>' +
+            '<option value="fat">油脂</option>' +
+          '</select>' +
+          '<div class="grid4">' +
+            '<label>kcal/100g<input required type="number" min="0" step="1" name="kcal"/></label>' +
+            '<label>P g<input required type="number" min="0" step="0.1" name="p"/></label>' +
+            '<label>F g<input required type="number" min="0" step="0.1" name="f"/></label>' +
+            '<label>C g<input required type="number" min="0" step="0.1" name="c"/></label>' +
+          '</div>' +
+          '<div class="grid2">' +
+            '<label>GI<select name="gi"><option value="1">低GI</option><option value="2">中GI</option><option value="3">高GI</option></select></label>' +
+            '<label>抗酸化<select name="ao"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></label>' +
+          '</div>' +
+          '<label>在庫量(g)<input type="number" min="0" step="10" name="stock" value="100"/></label>' +
+          '<button type="submit" class="primary-btn">追加する</button>' +
+        '</form>' +
+      '</div>';
+
+    document.getElementById('sample-fill-btn').addEventListener('click', function () {
+      for (var k in SAMPLE_FRIDGE) state.fridge[k] = SAMPLE_FRIDGE[k];
+      save(); renderFridge();
+    });
+    document.getElementById('fridge-clear-btn').addEventListener('click', function () {
+      if (!window.confirm('在庫を全部クリアするで、ええ?')) return;
+      state.fridge = {}; save(); renderFridge();
+    });
+    el.querySelectorAll('.stock-input').forEach(function (input) {
+      input.addEventListener('change', function () {
+        var id = input.dataset.foodId;
+        var v = parseInt(input.value, 10);
+        state.fridge[id] = isNaN(v) || v < 0 ? 0 : v;
+        save(); renderFridge();
+      });
+    });
+    el.querySelectorAll('.remove-custom').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var id = btn.dataset.foodId;
+        state.customFoods = state.customFoods.filter(function (f) { return f.id !== id; });
+        delete state.fridge[id];
+        save(); renderFridge();
+      });
+    });
+    document.getElementById('custom-food-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fd = new FormData(e.target);
+      var id = 'custom-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+      var food = {
+        id: id, name: (fd.get('name') || '').toString().trim() || '名称未設定',
+        category: fd.get('category'),
+        kcal: parseFloat(fd.get('kcal')) || 0, p: parseFloat(fd.get('p')) || 0,
+        f: parseFloat(fd.get('f')) || 0, c: parseFloat(fd.get('c')) || 0,
+        gi: parseInt(fd.get('gi'), 10), ao: parseInt(fd.get('ao'), 10)
+      };
+      state.customFoods.push(food);
+      state.fridge[id] = parseInt(fd.get('stock'), 10) || 0;
+      save(); renderFridge();
+    });
+  }
+
+  function nutrientBar(label, actual, target, unit) {
+    var ratio = target > 0 ? actual / target : 0;
+    var pct = clamp(ratio, 0, 1) * 100;
+    var statusClass = ratio < 0.85 ? 'under' : ratio > 1.15 ? 'over' : 'good';
+    return (
+      '<div class="nutrient-bar">' +
+        '<div class="nutrient-bar-label"><span>' + label + '</span><span class="nutrient-bar-val">' + Math.round(actual) + unit + ' / ' + Math.round(target) + unit + '</span></div>' +
+        '<div class="bar-track"><div class="bar-fill ' + statusClass + '" style="width:' + pct + '%"></div></div>' +
+      '</div>'
+    );
+  }
+
+  function shoppingCard(list, title) {
+    if (!list.length) return '';
+    return (
+      '<div class="card shopping-card">' +
+        '<h2>' + (title || '買い物リスト') + '</h2>' +
+        '<p class="hint">冷蔵庫の在庫だけでは足りひん分やで。</p>' +
+        '<ul>' +
+          list.map(function (it) {
+            return '<li><span class="item-name">' + escapeHtml(it.name) + '</span><span class="item-grams">' + it.grams + 'g</span></li>';
+          }).join('') +
+        '</ul>' +
+      '</div>'
+    );
+  }
+
+  function mealInner(meal) {
+    if (meal.empty) {
+      return '<h2>' + meal.label + '</h2><p class="hint">この食事は組み立てられんかった。</p>';
+    }
+    var giTier = Math.round(meal.giAvg);
+    var giLabel = { 1: '低GI中心', 2: '中GIまじり', 3: '高GIまじり' }[giTier] || '中GIまじり';
+    var giClass = { 1: 'gi-low', 2: 'gi-mid', 3: 'gi-high' }[giTier] || 'gi-mid';
+    return (
+      '<div class="meal-card-head">' +
+        '<h2>' + meal.label + '</h2>' +
+        '<div class="meal-badges">' +
+          '<span class="badge ' + giClass + '">' + giLabel + '</span>' +
+          '<span class="badge ao-badge" title="抗酸化スコア合計">抗酸化 ' + meal.aoTotal.toFixed(1) + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<ul class="meal-items">' +
+        meal.items.map(function (it) {
+          var kcal = Math.round(it.food.kcal * it.grams / 100);
+          var buyLine = it.buyGrams > 0
+            ? '<div class="item-buy"><span class="badge buy-badge">買い足し ' + it.buyGrams + 'g' + (it.haveGrams > 0 ? '(在庫' + it.haveGrams + 'g)' : '') + '</span></div>'
+            : '';
+          return (
+            '<li>' +
+              '<div class="item-row"><span class="item-name">' + escapeHtml(it.food.name) + '</span><span class="item-grams">' + it.grams + 'g</span><span class="item-kcal">' + kcal + 'kcal</span></div>' +
+              buyLine +
+            '</li>'
+          );
+        }).join('') +
+      '</ul>' +
+      '<div class="meal-totals">計 ' + Math.round(meal.totals.kcal) + 'kcal ・ P' + meal.totals.p.toFixed(1) + 'g ・ F' + meal.totals.f.toFixed(1) + 'g ・ C' + meal.totals.c.toFixed(1) + 'g</div>'
+    );
+  }
+  function mealCard(meal) { return '<div class="card meal-card">' + mealInner(meal) + '</div>'; }
+  function mealBlock(meal) { return '<div class="meal-block">' + mealInner(meal) + '</div>'; }
+
+  function daySummaryBlock(meals) {
+    var dayTotals = sumDailyTotals(meals);
+    var dayTarget = {
+      kcal: state.calorieTarget,
+      p: state.calorieTarget * state.pfcRatio.p / 100 / 4,
+      f: state.calorieTarget * state.pfcRatio.f / 100 / 9,
+      c: state.calorieTarget * state.pfcRatio.c / 100 / 4
+    };
+    return {
+      dayTotals: dayTotals, dayTarget: dayTarget,
+      html:
+        nutrientBar('カロリー', dayTotals.kcal, dayTarget.kcal, 'kcal') +
+        nutrientBar('たんぱく質 P', dayTotals.p, dayTarget.p, 'g') +
+        nutrientBar('脂質 F', dayTotals.f, dayTarget.f, 'g') +
+        nutrientBar('炭水化物 C', dayTotals.c, dayTarget.c, 'g') +
+        '<div class="score-row">' +
+          '<div class="score-chip gi-chip"><span class="score-label">糖化ケア指数</span><strong>' + Math.round(dayTotals.lowGiRatio) + '%</strong><span>低GI比率</span></div>' +
+          '<div class="score-chip ao-chip"><span class="score-label">抗酸化スコア</span><strong>' + dayTotals.aoScore.toFixed(1) + '</strong><span>' + aoQualLabel(dayTotals.aoScore) + '</span></div>' +
+        '</div>'
+    };
+  }
+
+  function dayCard(day, isFirst) {
+    var summary = daySummaryBlock(day.meals);
+    var mealsHtml = MEAL_DEFS.map(function (m) { return mealBlock(day.meals[m.key]); }).join('');
+    return (
+      '<details class="card day-card"' + (isFirst ? ' open' : '') + '>' +
+        '<summary class="day-summary"><span class="day-date">' + day.dateLabel + '</span><span class="day-kcal">' + Math.round(summary.dayTotals.kcal) + 'kcal / ' + Math.round(summary.dayTarget.kcal) + 'kcal</span></summary>' +
+        '<div class="day-body">' + summary.html + mealsHtml + '</div>' +
+      '</details>'
+    );
+  }
+
+  function modeSwitcher() {
+    return (
+      '<div class="card mode-card">' +
+        '<div class="segmented" data-group="planMode">' +
+          '<button class="seg-btn ' + (state.planMode === 'day' ? 'active' : '') + '" data-val="day">1日</button>' +
+          '<button class="seg-btn ' + (state.planMode === 'week' ? 'active' : '') + '" data-val="week">1週間</button>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderMenu() {
+    var el = document.getElementById('view-menu');
+    var switcherHtml = modeSwitcher();
+
+    if (state.planMode === 'week') {
+      if (!state.weekMeals) {
+        el.innerHTML = switcherHtml +
+          '<div class="card empty-state">' +
+            '<p class="hint">同じ冷蔵庫の在庫を7日分使い回しながら、1週間分(朝・昼・夕 × 7日)の献立を組み立てるで。足りひん分は週の買い物リストにまとめるで。</p>' +
+            '<button id="generate-btn" class="primary-btn large">今週の献立をつくる</button>' +
+          '</div>';
+      } else {
+        var days = state.weekMeals.days;
+        var weekShoppingList = buildWeeklyShoppingList(days);
+        el.innerHTML = switcherHtml +
+          '<div class="card summary-card">' +
+            '<div class="summary-head"><h2>今週のサマリー</h2><button id="regenerate-btn" class="ghost-btn">つくり直す</button></div>' +
+            '<p class="hint">日付をタップすると、その日の献立が開くで。</p>' +
+          '</div>' +
+          shoppingCard(weekShoppingList, '週の買い物リスト') +
+          days.map(function (day, i) { return dayCard(day, i === 0); }).join('');
+      }
+    } else {
+      if (!state.todaysMeals) {
+        el.innerHTML = switcherHtml +
+          '<div class="card empty-state">' +
+            '<p class="hint">冷蔵庫の中身とPFC設定から、今日の献立(朝・昼・夕)を組み立てるで。足りひん食材があっても献立は必ず作って、買い物リストで教えるで。</p>' +
+            '<button id="generate-btn" class="primary-btn large">今日の献立をつくる</button>' +
+          '</div>';
+      } else {
+        var meals = state.todaysMeals.meals;
+        var summary = daySummaryBlock(meals);
+        var shoppingList = buildShoppingList(meals);
+        el.innerHTML = switcherHtml +
+          '<div class="card summary-card">' +
+            '<div class="summary-head"><h2>今日のサマリー</h2><button id="regenerate-btn" class="ghost-btn">つくり直す</button></div>' +
+            summary.html +
+          '</div>' +
+          shoppingCard(shoppingList) +
+          MEAL_DEFS.map(function (m) { return mealCard(meals[m.key]); }).join('');
+      }
+    }
+
+    el.querySelectorAll('[data-group="planMode"] .seg-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        state.planMode = btn.dataset.val; save(); renderMenu();
+      });
+    });
+    var genBtn = document.getElementById('generate-btn');
+    if (genBtn) genBtn.addEventListener('click', function () { generateAndRender(); });
+    var regenBtn = document.getElementById('regenerate-btn');
+    if (regenBtn) regenBtn.addEventListener('click', function () { generateAndRender(); });
+  }
+
+  function generateAndRender() {
+    if (state.planMode === 'week') {
+      state.weekMeals = generateWeeklyMenu();
+    } else {
+      state.todaysMeals = generateDailyMenu();
+    }
+    save(); renderMenu();
+  }
+
+  function render() {
+    var root = document.getElementById('app-root');
+    root.innerHTML = appShellHTML();
+    attachTabEvents();
+    renderSettings();
+    renderFridge();
+    renderMenu();
+    applyActiveTab();
+  }
+
+  render();
+})();
+</script>
